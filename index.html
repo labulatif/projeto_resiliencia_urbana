@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Análise Preliminar — Planos Municipais de Contingência RS pré maio/2024</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>
+:root {
+  --paper: #F2F2F2;
+  --paper-dark: #E4E4E4;
+  --ink: #111827;
+  --ink-soft: #2d3a5a;
+  --ink-faint: #6b8cad;
+  --tijolo: #1F477D;
+  --tijolo-soft: #2A5E8C;
+  --musgo: #3C7354;
+  --musgo-soft: #6a7d5a;
+  --ocre: #2A7FB8;
+  --rule: #c2d3de;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--paper);
+  background-image:
+    radial-gradient(circle at 20% 10%, rgba(31, 71, 125, 0.04) 0%, transparent 40%),
+    radial-gradient(circle at 80% 90%, rgba(60, 115, 84, 0.04) 0%, transparent 40%);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-weight: 400;
+  line-height: 1.55;
+  font-size: 15px;
+  min-height: 100vh;
+}
+.container { max-width: 1180px; margin: 0 auto; padding: 60px 40px 80px; }
+header { border-top: 4px solid var(--ink); border-bottom: 1px solid var(--rule); padding: 28px 0 24px; margin-bottom: 50px; position: relative; }
+.eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--tijolo); display: flex; justify-content: space-between; margin-bottom: 18px; }
+.eyebrow span:last-child { color: var(--ink-faint); }
+h1 { font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 64px; line-height: 1; letter-spacing: -0.02em; color: var(--ink); margin-bottom: 14px; }
+h1 em { font-style: italic; color: var(--tijolo); font-weight: 600; }
+.subtitle { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-style: italic; color: var(--ink-soft); font-weight: 400; max-width: 700px; line-height: 1.35; }
+section { margin: 70px 0; position: relative; }
+.section-mark { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; color: var(--tijolo); margin-bottom: 8px; font-weight: 500; }
+h2 { font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 38px; line-height: 1.1; letter-spacing: -0.01em; color: var(--ink); margin-bottom: 16px; border-bottom: 1px solid var(--rule); padding-bottom: 16px; }
+h3 { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 22px; margin: 30px 0 12px; color: var(--ink); }
+p { margin-bottom: 14px; max-width: 75ch; color: var(--ink-soft); }
+.lede { font-family: 'Cormorant Garamond', serif; font-size: 22px; line-height: 1.45; color: var(--ink); font-style: italic; border-left: 3px solid var(--tijolo); padding-left: 24px; margin: 24px 0; max-width: 70ch; }
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 24px 0 36px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.kpi { padding: 22px 20px; border-right: 1px solid var(--rule); position: relative; }
+.kpi:last-child { border-right: none; }
+.kpi-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 10px; font-weight: 500; }
+.kpi-value { font-family: 'Cormorant Garamond', serif; font-size: 52px; line-height: 0.95; font-weight: 500; color: var(--ink); letter-spacing: -0.02em; }
+.kpi-value .frac { font-size: 22px; color: var(--ink-faint); font-weight: 400; }
+.kpi-meta { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-faint); margin-top: 8px; }
+.kpi-tijolo .kpi-value { color: var(--tijolo); }
+.kpi-musgo .kpi-value { color: var(--musgo); }
+.chart-block { background: var(--paper-dark); border: 1px solid var(--rule); border-radius: 2px; padding: 28px; margin: 24px 0; }
+.chart-title { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 20px; margin-bottom: 6px; color: var(--ink); }
+.chart-caption { font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; color: var(--ink-soft); margin-bottom: 16px; font-style: italic; }
+.chart-container { width: 100%; height: 460px; }
+.chart-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 24px 0; }
+.chart-grid-2 .chart-block { margin: 0; }
+.chart-grid-2 .chart-container { height: 380px; }
+@media (max-width: 800px) { .chart-grid-2 { grid-template-columns: 1fr; } .kpi-grid { grid-template-columns: 1fr 1fr; } h1 { font-size: 44px; } }
+.table-wrap { border: 1px solid var(--rule); background: var(--paper-dark); margin: 20px 0; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; font-family: 'IBM Plex Sans', sans-serif; }
+thead { background: var(--ink); color: var(--paper); }
+th { text-align: left; padding: 10px 14px; font-weight: 500; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; font-family: 'IBM Plex Mono', monospace; }
+th.num, td.num { text-align: right; font-family: 'IBM Plex Mono', monospace; }
+td { padding: 9px 14px; border-bottom: 1px solid var(--rule); color: var(--ink-soft); }
+tbody tr:hover { background: rgba(31, 71, 125, 0.03); }
+tbody tr:last-child td { border-bottom: none; }
+td.muni { font-weight: 500; color: var(--ink); }
+.bar-cell { position: relative; padding: 9px 14px; height: 34px; }
+.bar-cell .bar { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); height: 18px; background: var(--tijolo-soft); opacity: 0.7; }
+.bar-cell .bar-label { position: relative; z-index: 2; font-family: 'IBM Plex Mono', monospace; color: var(--ink); text-shadow: 0 0 3px var(--paper-dark); }
+.insight-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; margin: 30px 0; border-top: 1px solid var(--ink); }
+.insight { padding: 24px 24px 24px 0; border-bottom: 1px solid var(--rule); position: relative; }
+.insight:nth-child(odd) { padding-right: 30px; border-right: 1px solid var(--rule); }
+.insight:nth-child(even) { padding-left: 30px; }
+.insight-num { font-family: 'Cormorant Garamond', serif; font-size: 56px; font-weight: 500; font-style: italic; color: var(--tijolo); line-height: 0.9; float: left; margin: 0 16px 0 0; }
+.insight h4 { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 19px; margin-bottom: 8px; color: var(--ink); }
+.insight p { font-size: 14px; margin: 0; }
+@media (max-width: 800px) { .insight-grid { grid-template-columns: 1fr; } .insight:nth-child(odd) { border-right: none; padding-right: 0; } .insight:nth-child(even) { padding-left: 0; } }
+footer { border-top: 4px solid var(--ink); margin-top: 80px; padding-top: 24px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); display: flex; justify-content: space-between; }
+.frame-callout { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin: 20px 0; }
+.frame-card { border: 1px solid var(--rule); background: var(--paper-dark); padding: 18px; }
+.frame-card h5 { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 600; margin-bottom: 8px; color: var(--tijolo); }
+.frame-card .frame-meta { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 6px; }
+.frame-card p { font-size: 13px; margin: 0; }
+@media (max-width: 800px) { .frame-callout { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <div class="eyebrow"><span>Dossiê analítico — análise exploratória</span><span>RS / 73 municípios / 2024</span></div>
+  <h1>Análise preliminar de <em>Planos Municipais de Contingência pré maio/2024</em></h1>
+  <p class="subtitle">Como os planos municipais do Rio Grande do Sul se comportam frente ao Sendai Framework, ao City Resilience Framework (Arup) e à Lei estadual de RRC.</p>
+</header>
+<section>
+  <div class="section-mark">§ 01 — Panorama</div>
+  <h2>Onde está o estado da arte</h2>
+  <p class="lede">Em média, os planos atendem apenas 28% do que os três marcos normativos esperam — e quando se ignora a lei estadual (referência mais branda), a aderência cai para o entorno de 20%.</p>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">iPGPD médio</div><div class="kpi-value">0,28<span class="frac">/1</span></div><div class="kpi-meta">mediana 0,22 — n=73</div></div>
+    <div class="kpi"><div class="kpi-label">Sendai (médio)</div><div class="kpi-value">0,24<span class="frac">/1</span></div><div class="kpi-meta">4 prioridades de ação</div></div>
+    <div class="kpi"><div class="kpi-label">CRF (médio)</div><div class="kpi-value">0,19<span class="frac">/1</span></div><div class="kpi-meta">4 dimensões</div></div>
+    <div class="kpi kpi-musgo"><div class="kpi-label">Lei estadual RS (médio)</div><div class="kpi-value">0,42<span class="frac">/1</span></div><div class="kpi-meta">critérios formais</div></div>
+  </div>
+  <p>Os três marcos não são equivalentes em ambição: a lei estadual checa requisitos de existência (órgão, plano, sistema de alerta), enquanto Sendai e CRF avaliam <em>qualidade substantiva</em> da resiliência. Daí o desnível entre a aderência regulatória (alta) e a aderência conceitual (baixa).</p>
+  <div class="frame-callout">
+    <div class="frame-card"><div class="frame-meta">SENDAI · 2015–2030</div><h5>4 prioridades</h5><p>Compreender o risco · Governança · Investir em RRD · Preparação e Build Back Better. Adotado pela ONU.</p></div>
+    <div class="frame-card"><div class="frame-meta">CRF · ARUP 2024</div><h5>4 dimensões / 22 metas</h5><p>Saúde &amp; Bem-estar · Economia &amp; Sociedade · Infraestrutura &amp; Ambiente · Governança &amp; Planejamento.</p></div>
+    <div class="frame-card"><div class="frame-meta">RS · Lei estadual</div><h5>Critérios formais</h5><p>Itens estruturais e operacionais exigidos pela legislação do RS (estrutura institucional, alerta, simulados, etc).</p></div>
+  </div>
+</section>
+<section>
+  <div class="section-mark">§ 02 — Insights</div>
+  <h2>Quatro leituras rápidas</h2>
+  <div class="insight-grid">
+    <div class="insight"><span class="insight-num">1</span><h4>Investimento e resposta são os pontos mais fracos do Sendai</h4><p>Pilar P3 (Investimento financeiro): média 0,05 — quase ausente. Pilar P4 (Resposta/BBB): 0,15. Compreensão (P1) e Governança (P2) já passam de 0,35.</p></div>
+    <div class="insight"><span class="insight-num">2</span><h4>CRF: economia e infraestrutura mal saem do zero</h4><p>Eixos de Economia &amp; Sociedade (0,12) e Infraestrutura &amp; Ambiente (0,12) ficam para trás. Saúde (0,23) e Governança (0,29) sustentam o índice CRF.</p></div>
+    <div class="insight"><span class="insight-num">3</span><h4>Tamanho da cidade explica muito</h4><p>Correlação Spearman entre população e iPGPD: ρ = +0,57 (p&lt;0,001). Metrópoles têm iPGPD 2,3× maior que Centros Locais.</p></div>
+    
+    <div class="insight"><span class="insight-num">4</span><h4>As três normas andam juntas</h4><p>Sendai × CRF: ρ=0,90. Sendai × RS: 0,92. CRF × RS: 0,90. Quem está bem em uma está bem em todas — não há especialização normativa.</p></div>
+    
+    
+    
+  </div>
+</section>
+<section>
+  <div class="section-mark">§ 03 — Distribuição</div>
+  <h2>O perfil dos 73 municípios no iPGPD</h2>
+  <p>A distribuição é assimétrica à direita — a maioria dos planos concentra-se na metade inferior da escala. A linha vertical em 0,28 marca a média; a região sombreada, ±1 desvio padrão.</p>
+  <div class="chart-block">
+    <div class="chart-title">Distribuição do iPGPD entre os 73 municípios</div>
+    <div class="chart-caption">Histograma de frequência. A coloração distingue municípios com ≥4 enchentes recentes (azul escuro) dos demais (verde).</div>
+    <div id="chart-hist" class="chart-container"></div>
+  </div>
+</section>
+<section>
+  <div class="section-mark">§ 04 — Comparações</div>
+  <h2>Três cortes que importam</h2>
+  <p>Faixa populacional, hierarquia urbana e exposição a enchentes — cada um conta uma face da mesma história: <em>quem é cidade grande, urbanamente central ou já foi castigada, planeja melhor</em>.</p>
+  <div class="chart-grid-2">
+    <div class="chart-block"><div class="chart-title">Por faixa populacional</div><div class="chart-caption">Médias do iPGPD e seus 3 componentes em cada faixa.</div><div id="chart-faixa" class="chart-container"></div></div>
+    <div class="chart-block"><div class="chart-title">Por hierarquia urbana</div><div class="chart-caption">Categorias do REGIC/IBGE. Apenas ≥2 municípios.</div><div id="chart-hier" class="chart-container"></div></div>
+  </div>
+  <div class="chart-block">
+    <div class="chart-title">Por exposição a enchentes nos últimos 10 anos</div>
+    <div class="chart-caption">Boxplot do iPGPD. A diferença é estatisticamente significante (Welch t=2,73; p=0,009).</div>
+    <div id="chart-enchentes" class="chart-container"></div>
+  </div>
+</section>
+<section>
+  <div class="section-mark">§ 05 — Anatomia normativa</div>
+  <h2>Onde os planos são fortes — e onde colapsam</h2>
+  <p>Cada framework tem 4 componentes. O radar mostra o desempenho médio em cada um, evidenciando o vão entre o que é exigido formalmente e o que é exigido conceitualmente.</p>
+  <div class="chart-grid-2">
+    <div class="chart-block"><div class="chart-title">Sendai — 4 prioridades</div><div class="chart-caption">P1 Compreensão · P2 Governança · P3 Investimento · P4 Resposta/BBB</div><div id="chart-radar-sendai" class="chart-container"></div></div>
+    <div class="chart-block"><div class="chart-title">CRF — 4 dimensões</div><div class="chart-caption">Saúde · Economia &amp; Sociedade · Infraestrutura · Governança</div><div id="chart-radar-crf" class="chart-container"></div></div>
+  </div>
+</section>
+<section>
+  <div class="section-mark">§ 06 — A correlação dominante</div>
+  <h2>Quanto maior a cidade, mais robusto o plano</h2>
+  <p>Eixo X em escala log para acomodar o range de 1.300 a 1,3 milhão de habitantes. Os pontos azuis escuros são municípios com ≥4 enchentes recentes — note que se concentram acima da curva.</p>
+  <div class="chart-block">
+    <div class="chart-title">População vs iPGPD (escala log)</div>
+    <div class="chart-caption">ρ Spearman = +0,57 (p&lt;0,001). Linhas de tendência (OLS no log da população) por grupo.</div>
+    <div id="chart-scatter" class="chart-container"></div>
+  </div>
+</section>
+<section>
+  <div class="section-mark">§ 07 — Ranking</div>
+  <h2>Top 15 e Bottom 15</h2>
+  <p>Os 15 melhores e os 15 piores municípios pelo iPGPD. As barras decompõem o índice em seus 3 componentes.</p>
+  <div class="chart-block"><div class="chart-title">Top 15 — melhores planos</div><div id="chart-top" class="chart-container" style="height: 540px;"></div></div>
+  <div class="chart-block"><div class="chart-title">Bottom 15 — planos mais frágeis</div><div id="chart-bot" class="chart-container" style="height: 540px;"></div></div>
+</section>
+
+<footer><span>iPGPD · análise exploratória</span><span>n=73 municípios · RS · 2024</span></footer>
+</div>
+<script>
+const DATA = [{"cod":4300109,"municipio":"Agudo","area_km2":534.624,"pop":16039,"hierarquia":"Centro de Zona B","pib_per_capita":48634.87,"faixa_pop":"3 - 10001 até 20000","enchentes_4mais_10anos":">= 4 hydro. disasters","sendai_p1_compreensao":0.7778,"sendai_p2_governanca":0.5556,"sendai_p3_investimento":0.1111,"sendai_p4_resposta":0.3333,"sendai_total":0.4444,"crf_economia":0.3333,"crf_infraestrutura":0.3333,"crf_governanca":0.5238,"crf_saude":0.4667,"crf_total":0.4143,"rs_lei_estadual":0.6111,"ipgpd":0.4899},{"cod":4300604,"municipio":"Alvorada","area_km2":71.7,"pop":187315,"hierarquia":"Metrópole","pib_per_capita":22048.07,"faixa_pop":"6 - 100001 até 500000","enchentes_4mais_10anos":">= 4 hydro. disasters","sendai_p1_compreensao":0.6389,"sendai_p2_governanca":0.5556,"sendai_p3_investimento":0.3333,"sendai_p4_resposta":0.5333,"sendai_total":0.5153,"crf_economia":0.2,"crf_infraestrutura":0.5,"crf_governanca":0.5238,"crf_saude":0.6,"crf_total":0.456,"rs_lei_estadual":0.7639,"ipgpd":0.5784},{"cod":4300851,"municipio":"Arambaré","area_km2":518.193,"pop":4112,"hierarquia":"Centro Local","pib_per_capita":56804.85,"faixa_pop":"1 - Até 5000","enchentes_4mais_10anos":">= 4 hydro. disasters","sendai_p1_compreensao":0.2222,"sendai_p2_governanca":0.4444,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.0,"sendai_total":0.1667,"crf_economia":0.0,"crf_infraestrutura":0.0556,"crf_governanca":0.1429,"crf_saude":0.2333,"crf_total":0.1079,"rs_lei_estadual":0.3056,"ipgpd":0.1934},{"cod":4301008,"municipio":"Arroio do Meio","area_km2":157.088,"pop":21963,"hierarquia":"Capital Regional C","pib_per_capita":88493.4,"faixa_pop":"4 - 20001 até 50000","enchentes_4mais_10anos":">= 4 hydro. disasters","sendai_p1_compreensao":0.5833,"sendai_p2_governanca":0.6667,"sendai_p3_investimento":0.2222,"sendai_p4_resposta":0.4,"sendai_total":0.4681,"crf_economia":0.2,"crf_infraestrutura":0.2222,"crf_governanca":0.619,"crf_saude":0.4833,"crf_total":0.3812,"rs_lei_estadual":0.8472,"ipgpd":0.5655},{"cod":4301206,"municipio":"Arroio do Tigre","area_km2":315.132,"pop":12058,"hierarquia":"Centro de Zona B","pib_per_capita":39205.45,"faixa_pop":"3 - 10001 até 20000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.4167,"sendai_p2_governanca":0.3333,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.1333,"sendai_total":0.2208,"crf_economia":0.0667,"crf_infraestrutura":0.0556,"crf_governanca":0.1905,"crf_saude":0.1333,"crf_total":0.1115,"rs_lei_estadual":0.2639,"ipgpd":0.1987},{"cod":4301925,"municipio":"Barra do Rio Azul","area_km2":146.995,"pop":1696,"hierarquia":"Centro Local","pib_per_capita":46327.23,"faixa_pop":"1 - Até 5000","enchentes_4mais_10anos":">= 4 hydro. disasters","sendai_p1_compreensao":0.2222,"sendai_p2_governanca":0.2222,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.0,"sendai_total":0.1111,"crf_economia":0.0667,"crf_infraestrutura":0.0,"crf_governanca":0.2381,"crf_saude":0.1667,"crf_total":0.1179,"rs_lei_estadual":0.3333,"ipgpd":0.1874},{"cod":4302105,"municipio":"Bento Gonçalves","area_km2":272.287,"pop":123151,"hierarquia":"Centro Sub-Regional A","pib_per_capita":73589.32,"faixa_pop":"6 - 100001 até 500000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.3333,"sendai_p2_governanca":0.3333,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.1333,"sendai_total":0.2,"crf_economia":0.0,"crf_infraestrutura":0.0,"crf_governanca":0.2381,"crf_saude":0.1333,"crf_total":0.0929,"rs_lei_estadual":0.3056,"ipgpd":0.1995},{"cod":4302352,"municipio":"Bom Princípio","area_km2":88.66,"pop":13132,"hierarquia":"Centro Local","pib_per_capita":72364.87,"faixa_pop":"3 - 10001 até 20000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.1111,"sendai_p2_governanca":0.0,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.0,"sendai_total":0.0278,"crf_economia":0.0,"crf_infraestrutura":0.0,"crf_governanca":0.0952,"crf_saude":0.0667,"crf_total":0.0405,"rs_lei_estadual":0.0694,"ipgpd":0.0459},{"cod":4302402,"municipio":"Bom Retiro do Sul","area_km2":102.54,"pop":12294,"hierarquia":"Capital Regional C","pib_per_capita":41461.26,"faixa_pop":"3 - 10001 até 20000","enchentes_4mais_10anos":">= 4 hydro. disasters","sendai_p1_compreensao":0.4167,"sendai_p2_governanca":0.2222,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.1333,"sendai_total":0.1931,"crf_economia":0.0667,"crf_infraestrutura":0.0556,"crf_governanca":0.1905,"crf_saude":0.0333,"crf_total":0.0865,"rs_lei_estadual":0.2222,"ipgpd":0.1673},{"cod":4303004,"municipio":"Cachoeira do Sul","area_km2":3736.064,"pop":80070,"hierarquia":"Centro Sub-Regional B","pib_per_capita":42103.62,"faixa_pop":"5 - 50001 até 100000","enchentes_4mais_10anos":">= 4 hydro. disasters","sendai_p1_compreensao":0.6944,"sendai_p2_governanca":0.8333,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.5333,"sendai_total":0.5153,"crf_economia":0.2,"crf_infraestrutura":0.0556,"crf_governanca":0.5238,"crf_saude":0.4333,"crf_total":0.3032,"rs_lei_estadual":0.6528,"ipgpd":0.4904},{"cod":4303103,"municipio":"Cachoeirinha","area_km2":43.778,"pop":136258,"hierarquia":"Metrópole","pib_per_capita":57110.95,"faixa_pop":"6 - 100001 até 500000","enchentes_4mais_10anos":">= 4 hydro. disasters","sendai_p1_compreensao":0.75,"sendai_p2_governanca":0.6667,"sendai_p3_investimento":0.2222,"sendai_p4_resposta":0.3333,"sendai_total":0.4931,"crf_economia":0.3333,"crf_infraestrutura":0.1667,"crf_governanca":0.5714,"crf_saude":0.7167,"crf_total":0.447,"rs_lei_estadual":0.8194,"ipgpd":0.5865},{"cod":4303905,"municipio":"Campo Bom","area_km2":60.579,"pop":62886,"hierarquia":"Metrópole","pib_per_capita":72015.35,"faixa_pop":"5 - 50001 até 100000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.4722,"sendai_p2_governanca":0.4444,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.1333,"sendai_total":0.2625,"crf_economia":0.2,"crf_infraestrutura":0.0556,"crf_governanca":0.4762,"crf_saude":0.3667,"crf_total":0.2746,"rs_lei_estadual":0.5694,"ipgpd":0.3688},{"cod":4304606,"municipio":"Canoas","area_km2":130.789,"pop":347657,"hierarquia":"Metrópole","pib_per_capita":83895.04,"faixa_pop":"6 - 100001 até 500000","enchentes_4mais_10anos":">= 4 hydro. disasters","sendai_p1_compreensao":0.5556,"sendai_p2_governanca":0.5556,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.2667,"sendai_total":0.3444,"crf_economia":0.2,"crf_infraestrutura":0.2222,"crf_governanca":0.4286,"crf_saude":0.4667,"crf_total":0.3294,"rs_lei_estadual":0.625,"ipgpd":0.4329},{"cod":4304614,"municipio":"Canudos do Vale","area_km2":82.908,"pop":1656,"hierarquia":"Centro Local","pib_per_capita":40430.4,"faixa_pop":"1 - Até 5000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.1667,"sendai_p2_governanca":0.1111,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.0667,"sendai_total":0.0861,"crf_economia":0.0,"crf_infraestrutura":0.0,"crf_governanca":0.0476,"crf_saude":0.0,"crf_total":0.0119,"rs_lei_estadual":0.1389,"ipgpd":0.079},{"cod":4305108,"municipio":"Caxias do Sul","area_km2":1652.32,"pop":463338,"hierarquia":"Capital Regional B","pib_per_capita":81683.97,"faixa_pop":"6 - 100001 até 500000","enchentes_4mais_10anos":">= 4 hydro. disasters","sendai_p1_compreensao":0.4722,"sendai_p2_governanca":0.5556,"sendai_p3_investimento":0.1111,"sendai_p4_resposta":0.1333,"sendai_total":0.3181,"crf_economia":0.3,"crf_infraestrutura":0.2778,"crf_governanca":0.4286,"crf_saude":0.5167,"crf_total":0.3808,"rs_lei_estadual":0.6528,"ipgpd":0.4505},{"cod":4305132,"municipio":"Cerro Branco","area_km2":158.025,"pop":3802,"hierarquia":"Centro Local","pib_per_capita":27411.89,"faixa_pop":"1 - Até 5000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.3889,"sendai_p2_governanca":0.6111,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.0667,"sendai_total":0.2667,"crf_economia":0.3667,"crf_infraestrutura":0.1111,"crf_governanca":0.381,"crf_saude":0.2,"crf_total":0.2647,"rs_lei_estadual":0.625,"ipgpd":0.3854},{"cod":4305355,"municipio":"Charqueadas","area_km2":217.362,"pop":35012,"hierarquia":"Centro Sub-Regional B","pib_per_capita":53050.97,"faixa_pop":"4 - 20001 até 50000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.75,"sendai_p2_governanca":0.6667,"sendai_p3_investimento":0.1111,"sendai_p4_resposta":0.2667,"sendai_total":0.4486,"crf_economia":0.5,"crf_infraestrutura":0.3056,"crf_governanca":0.5714,"crf_saude":0.5333,"crf_total":0.4776,"rs_lei_estadual":0.8194,"ipgpd":0.5819},{"cod":4305587,"municipio":"Colinas","area_km2":60.732,"pop":2423,"hierarquia":"Centro Local","pib_per_capita":37308.24,"faixa_pop":"1 - Até 5000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.6944,"sendai_p2_governanca":0.5556,"sendai_p3_investimento":0.3333,"sendai_p4_resposta":0.6,"sendai_total":0.5458,"crf_economia":0.4,"crf_infraestrutura":0.3333,"crf_governanca":0.6667,"crf_saude":0.6333,"crf_total":0.5083,"rs_lei_estadual":0.7222,"ipgpd":0.5921},{"cod":4305835,"municipio":"Coqueiro Baixo","area_km2":112.638,"pop":1290,"hierarquia":"Centro Local","pib_per_capita":43419.26,"faixa_pop":"1 - Até 5000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.1667,"sendai_p2_governanca":0.4444,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.0,"sendai_total":0.1528,"crf_economia":0.0,"crf_infraestrutura":0.0,"crf_governanca":0.1429,"crf_saude":0.1,"crf_total":0.0607,"rs_lei_estadual":0.3333,"ipgpd":0.1823},{"cod":4305959,"municipio":"Cotiporã","area_km2":173.207,"pop":3846,"hierarquia":"Centro Local","pib_per_capita":53328.63,"faixa_pop":"1 - Até 5000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.3889,"sendai_p2_governanca":0.4444,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.1333,"sendai_total":0.2417,"crf_economia":0.0667,"crf_infraestrutura":0.1111,"crf_governanca":0.381,"crf_saude":0.2333,"crf_total":0.198,"rs_lei_estadual":0.5139,"ipgpd":0.3179},{"cod":4306205,"municipio":"Cruzeiro do Sul","area_km2":155.058,"pop":11600,"hierarquia":"Capital Regional C","pib_per_capita":55774.4,"faixa_pop":"3 - 10001 até 20000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.4444,"sendai_p2_governanca":0.3333,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.0667,"sendai_total":0.2111,"crf_economia":0.1333,"crf_infraestrutura":0.0556,"crf_governanca":0.0952,"crf_saude":0.2,"crf_total":0.121,"rs_lei_estadual":0.3333,"ipgpd":0.2218},{"cod":4306700,"municipio":"Dona Francisca","area_km2":114.149,"pop":3079,"hierarquia":"Centro Local","pib_per_capita":36445.62,"faixa_pop":"1 - Até 5000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.3056,"sendai_p2_governanca":0.3333,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.0667,"sendai_total":0.1764,"crf_economia":0.1333,"crf_infraestrutura":0.0556,"crf_governanca":0.1429,"crf_saude":0.0333,"crf_total":0.0913,"rs_lei_estadual":0.25,"ipgpd":0.1726},{"cod":4306759,"municipio":"Doutor Ricardo","area_km2":107.96,"pop":1888,"hierarquia":"Centro Local","pib_per_capita":47512.64,"faixa_pop":"1 - Até 5000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.3333,"sendai_p2_governanca":0.2222,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.0,"sendai_total":0.1389,"crf_economia":0.0,"crf_infraestrutura":0.0,"crf_governanca":0.2381,"crf_saude":0.2,"crf_total":0.1095,"rs_lei_estadual":0.3889,"ipgpd":0.2124},{"cod":4306767,"municipio":"Eldorado do Sul","area_km2":509.614,"pop":39559,"hierarquia":"Metrópole","pib_per_capita":66318.44,"faixa_pop":"4 - 20001 até 50000","enchentes_4mais_10anos":">= 4 hydro. disasters","sendai_p1_compreensao":0.4167,"sendai_p2_governanca":0.5556,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.0,"sendai_total":0.2431,"crf_economia":0.1333,"crf_infraestrutura":0.0556,"crf_governanca":0.3571,"crf_saude":0.2667,"crf_total":0.2032,"rs_lei_estadual":0.5972,"ipgpd":0.3478},{"cod":4306809,"municipio":"Encantado","area_km2":140.006,"pop":22962,"hierarquia":"Centro Sub-Regional B","pib_per_capita":61467.71,"faixa_pop":"4 - 20001 até 50000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.2222,"sendai_p2_governanca":0.4444,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.0667,"sendai_total":0.1833,"crf_economia":0.0,"crf_infraestrutura":0.0833,"crf_governanca":0.1905,"crf_saude":0.1333,"crf_total":0.1018,"rs_lei_estadual":0.3333,"ipgpd":0.2062},{"cod":4307708,"municipio":"Esteio","area_km2":27.676,"pop":76137,"hierarquia":"Metrópole","pib_per_capita":52518.32,"faixa_pop":"5 - 50001 até 100000","enchentes_4mais_10anos":">= 4 hydro. disasters","sendai_p1_compreensao":0.5556,"sendai_p2_governanca":0.7222,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.2,"sendai_total":0.3694,"crf_economia":0.3333,"crf_infraestrutura":0.5556,"crf_governanca":0.6667,"crf_saude":0.4667,"crf_total":0.5056,"rs_lei_estadual":0.8472,"ipgpd":0.5741},{"cod":4307807,"municipio":"Estrela","area_km2":185.026,"pop":32183,"hierarquia":"Capital Regional C","pib_per_capita":73856.18,"faixa_pop":"4 - 20001 até 50000","enchentes_4mais_10anos":">= 4 hydro. disasters","sendai_p1_compreensao":0.6389,"sendai_p2_governanca":0.6667,"sendai_p3_investimento":0.2222,"sendai_p4_resposta":0.2,"sendai_total":0.4319,"crf_economia":0.4,"crf_infraestrutura":0.3889,"crf_governanca":0.5238,"crf_saude":0.5667,"crf_total":0.4698,"rs_lei_estadual":0.8194,"ipgpd":0.5737},{"cod":4308102,"municipio":"Feliz","area_km2":94.832,"pop":13764,"hierarquia":"Centro Local","pib_per_capita":49155.83,"faixa_pop":"3 - 10001 até 20000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.2778,"sendai_p2_governanca":0.2222,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.1333,"sendai_total":0.1583,"crf_economia":0.0667,"crf_infraestrutura":0.0833,"crf_governanca":0.2381,"crf_saude":0.0333,"crf_total":0.1054,"rs_lei_estadual":0.1806,"ipgpd":0.1481},{"cod":4308300,"municipio":"Fontoura Xavier","area_km2":583.239,"pop":9550,"hierarquia":"Centro Local","pib_per_capita":27276.97,"faixa_pop":"2 - 5001 até 10000","enchentes_4mais_10anos":">= 4 hydro. disasters","sendai_p1_compreensao":0.1667,"sendai_p2_governanca":0.2222,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.1333,"sendai_total":0.1306,"crf_economia":0.0,"crf_infraestrutura":0.0556,"crf_governanca":0.1429,"crf_saude":0.1,"crf_total":0.0746,"rs_lei_estadual":0.2222,"ipgpd":0.1425},{"cod":4308433,"municipio":"Forquetinha","area_km2":93.275,"pop":2393,"hierarquia":"Capital Regional C","pib_per_capita":26958.94,"faixa_pop":"1 - Até 5000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.1667,"sendai_p2_governanca":0.2222,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.1333,"sendai_total":0.1306,"crf_economia":0.0,"crf_infraestrutura":0.0,"crf_governanca":0.1429,"crf_saude":0.0,"crf_total":0.0357,"rs_lei_estadual":0.2222,"ipgpd":0.1295},{"cod":4309100,"municipio":"Gramado","area_km2":239.341,"pop":40134,"hierarquia":"Centro Sub-Regional B","pib_per_capita":88848.11,"faixa_pop":"4 - 20001 até 50000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.2222,"sendai_p2_governanca":0.3333,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.2,"sendai_total":0.1889,"crf_economia":0.0,"crf_infraestrutura":0.0,"crf_governanca":0.2381,"crf_saude":0.0,"crf_total":0.0595,"rs_lei_estadual":0.2778,"ipgpd":0.1754},{"cod":4309308,"municipio":"Guaíba","area_km2":376.166,"pop":92924,"hierarquia":"Metrópole","pib_per_capita":96872.55,"faixa_pop":"5 - 50001 até 100000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.4167,"sendai_p2_governanca":0.5556,"sendai_p3_investimento":0.3333,"sendai_p4_resposta":0.3333,"sendai_total":0.4097,"crf_economia":0.2,"crf_infraestrutura":0.3333,"crf_governanca":0.4286,"crf_saude":0.4833,"crf_total":0.3613,"rs_lei_estadual":0.7917,"ipgpd":0.5209},{"cod":4309407,"municipio":"Guaporé","area_km2":297.545,"pop":25268,"hierarquia":"Centro Sub-Regional B","pib_per_capita":50045.0,"faixa_pop":"4 - 20001 até 50000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.3611,"sendai_p2_governanca":0.2222,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.1333,"sendai_total":0.1792,"crf_economia":0.1333,"crf_infraestrutura":0.0556,"crf_governanca":0.1905,"crf_saude":0.0333,"crf_total":0.1032,"rs_lei_estadual":0.2083,"ipgpd":0.1636},{"cod":4310108,"municipio":"Igrejinha","area_km2":138.303,"pop":32808,"hierarquia":"Centro Sub-Regional B","pib_per_capita":79713.31,"faixa_pop":"4 - 20001 até 50000","enchentes_4mais_10anos":">= 4 hydro. disasters","sendai_p1_compreensao":0.5278,"sendai_p2_governanca":0.5556,"sendai_p3_investimento":0.3333,"sendai_p4_resposta":0.2667,"sendai_total":0.4208,"crf_economia":0.2,"crf_infraestrutura":0.5,"crf_governanca":0.4286,"crf_saude":0.5167,"crf_total":0.4113,"rs_lei_estadual":0.7222,"ipgpd":0.5181},{"cod":4310363,"municipio":"Imigrante","area_km2":71.716,"pop":3080,"hierarquia":"Centro Local","pib_per_capita":191712.99,"faixa_pop":"1 - Até 5000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.3611,"sendai_p2_governanca":0.3333,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.1333,"sendai_total":0.2069,"crf_economia":0.0,"crf_infraestrutura":0.0556,"crf_governanca":0.1905,"crf_saude":0.2333,"crf_total":0.1198,"rs_lei_estadual":0.3611,"ipgpd":0.2293},{"cod":4311106,"municipio":"Jaguari","area_km2":675.314,"pop":10579,"hierarquia":"Centro Local","pib_per_capita":31093.37,"faixa_pop":"3 - 10001 até 20000","enchentes_4mais_10anos":">= 4 hydro. disasters","sendai_p1_compreensao":0.3333,"sendai_p2_governanca":0.4444,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.1333,"sendai_total":0.2278,"crf_economia":0.1333,"crf_infraestrutura":0.0,"crf_governanca":0.1905,"crf_saude":0.0,"crf_total":0.081,"rs_lei_estadual":0.25,"ipgpd":0.1862},{"cod":4311403,"municipio":"Lajeado","area_km2":91.231,"pop":93646,"hierarquia":"Capital Regional C","pib_per_capita":72137.22,"faixa_pop":"5 - 50001 até 100000","enchentes_4mais_10anos":">= 4 hydro. disasters","sendai_p1_compreensao":0.4722,"sendai_p2_governanca":0.5556,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.2,"sendai_total":0.3069,"crf_economia":0.2,"crf_infraestrutura":0.0556,"crf_governanca":0.2857,"crf_saude":0.3333,"crf_total":0.2187,"rs_lei_estadual":0.5972,"ipgpd":0.3743},{"cod":4311775,"municipio":"Maquiné","area_km2":613.58,"pop":7418,"hierarquia":"Centro Local","pib_per_capita":30836.91,"faixa_pop":"2 - 5001 até 10000","enchentes_4mais_10anos":">= 4 hydro. disasters","sendai_p1_compreensao":0.4722,"sendai_p2_governanca":0.4444,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.2,"sendai_total":0.2792,"crf_economia":0.2,"crf_infraestrutura":0.3889,"crf_governanca":0.3333,"crf_saude":0.2667,"crf_total":0.2972,"rs_lei_estadual":0.6528,"ipgpd":0.4097},{"cod":4312054,"municipio":"Marques de Souza","area_km2":125.714,"pop":3969,"hierarquia":"Centro Local","pib_per_capita":34642.16,"faixa_pop":"1 - Até 5000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.2222,"sendai_p2_governanca":0.2222,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.0667,"sendai_total":0.1278,"crf_economia":0.0,"crf_infraestrutura":0.0,"crf_governanca":0.2381,"crf_saude":0.1333,"crf_total":0.0929,"rs_lei_estadual":0.2361,"ipgpd":0.1522},{"cod":4312401,"municipio":"Montenegro","area_km2":425.023,"pop":63624,"hierarquia":"Centro Sub-Regional B","pib_per_capita":81767.31,"faixa_pop":"5 - 50001 até 100000","enchentes_4mais_10anos":">= 4 hydro. disasters","sendai_p1_compreensao":0.4722,"sendai_p2_governanca":0.6667,"sendai_p3_investimento":0.3333,"sendai_p4_resposta":0.2667,"sendai_total":0.4347,"crf_economia":0.2,"crf_infraestrutura":0.4444,"crf_governanca":0.5238,"crf_saude":0.6,"crf_total":0.4421,"rs_lei_estadual":0.6528,"ipgpd":0.5099},{"cod":4312609,"municipio":"Muçum","area_km2":111.247,"pop":4601,"hierarquia":"Centro Local","pib_per_capita":59413.8,"faixa_pop":"1 - Até 5000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.2778,"sendai_p2_governanca":0.1111,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.0667,"sendai_total":0.1139,"crf_economia":0.0,"crf_infraestrutura":0.0,"crf_governanca":0.1429,"crf_saude":0.0667,"crf_total":0.0524,"rs_lei_estadual":0.125,"ipgpd":0.0971},{"cod":4313409,"municipio":"Novo Hamburgo","area_km2":222.536,"pop":227732,"hierarquia":"Metrópole","pib_per_capita":52434.84,"faixa_pop":"6 - 100001 até 500000","enchentes_4mais_10anos":">= 4 hydro. disasters","sendai_p1_compreensao":0.4722,"sendai_p2_governanca":0.5556,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.2,"sendai_total":0.3069,"crf_economia":0.2,"crf_infraestrutura":0.2778,"crf_governanca":0.4286,"crf_saude":0.4333,"crf_total":0.3349,"rs_lei_estadual":0.7083,"ipgpd":0.4501},{"cod":4314027,"municipio":"Paraíso do Sul","area_km2":337.534,"pop":6519,"hierarquia":"Centro Local","pib_per_capita":35286.74,"faixa_pop":"2 - 5001 até 10000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.4167,"sendai_p2_governanca":0.7222,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.0667,"sendai_total":0.3014,"crf_economia":0.1333,"crf_infraestrutura":0.0,"crf_governanca":0.2381,"crf_saude":0.15,"crf_total":0.1304,"rs_lei_estadual":0.4444,"ipgpd":0.2921},{"cod":4314050,"municipio":"Parobé","area_km2":108.707,"pop":52058,"hierarquia":"Centro Sub-Regional B","pib_per_capita":33154.28,"faixa_pop":"5 - 50001 até 100000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.3333,"sendai_p2_governanca":0.4444,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.1333,"sendai_total":0.2278,"crf_economia":0.0,"crf_infraestrutura":0.0556,"crf_governanca":0.1905,"crf_saude":0.1,"crf_total":0.0865,"rs_lei_estadual":0.3472,"ipgpd":0.2205},{"cod":4314068,"municipio":"Passa Sete","area_km2":304.266,"pop":3982,"hierarquia":"Centro Local","pib_per_capita":36308.92,"faixa_pop":"1 - Até 5000","enchentes_4mais_10anos":">= 4 hydro. disasters","sendai_p1_compreensao":0.2222,"sendai_p2_governanca":0.2222,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.1333,"sendai_total":0.1444,"crf_economia":0.0,"crf_infraestrutura":0.0,"crf_governanca":0.2143,"crf_saude":0.0667,"crf_total":0.0702,"rs_lei_estadual":0.2083,"ipgpd":0.141},{"cod":4314076,"municipio":"Passo do Sobrado","area_km2":265.133,"pop":6025,"hierarquia":"Centro Local","pib_per_capita":46783.6,"faixa_pop":"2 - 5001 até 10000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.0,"sendai_p2_governanca":0.1111,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.0,"sendai_total":0.0278,"crf_economia":0.0,"crf_infraestrutura":0.0556,"crf_governanca":0.0476,"crf_saude":0.0333,"crf_total":0.0341,"rs_lei_estadual":0.1389,"ipgpd":0.0669},{"cod":4314407,"municipio":"Pelotas","area_km2":1608.78,"pop":325689,"hierarquia":"Capital Regional C","pib_per_capita":38322.06,"faixa_pop":"6 - 100001 até 500000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.6389,"sendai_p2_governanca":0.8889,"sendai_p3_investimento":0.3333,"sendai_p4_resposta":0.4667,"sendai_total":0.5819,"crf_economia":0.2,"crf_infraestrutura":0.3333,"crf_governanca":0.5714,"crf_saude":0.55,"crf_total":0.4137,"rs_lei_estadual":0.6389,"ipgpd":0.5448},{"cod":4314472,"municipio":"Pinhal Grande","area_km2":478.11,"pop":3805,"hierarquia":"Centro Local","pib_per_capita":131668.27,"faixa_pop":"1 - Até 5000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.1111,"sendai_p2_governanca":0.3333,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.0667,"sendai_total":0.1278,"crf_economia":0.0,"crf_infraestrutura":0.0,"crf_governanca":0.0952,"crf_saude":0.1,"crf_total":0.0488,"rs_lei_estadual":0.2639,"ipgpd":0.1468},{"cod":4314902,"municipio":"Porto Alegre","area_km2":495.39,"pop":1332570,"hierarquia":"Metrópole","pib_per_capita":78586.94,"faixa_pop":"7 - Maior que 500000","enchentes_4mais_10anos":">= 4 hydro. disasters","sendai_p1_compreensao":0.8333,"sendai_p2_governanca":0.6667,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.2,"sendai_total":0.425,"crf_economia":0.3333,"crf_infraestrutura":0.2778,"crf_governanca":0.5714,"crf_saude":0.5667,"crf_total":0.4373,"rs_lei_estadual":0.8194,"ipgpd":0.5606},{"cod":4315602,"municipio":"Rio Grande","area_km2":2682.867,"pop":191900,"hierarquia":"Centro Sub-Regional A","pib_per_capita":73510.58,"faixa_pop":"6 - 100001 até 500000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.3333,"sendai_p2_governanca":0.4444,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.1333,"sendai_total":0.2278,"crf_economia":0.1333,"crf_infraestrutura":0.0556,"crf_governanca":0.2381,"crf_saude":0.2667,"crf_total":0.1734,"rs_lei_estadual":0.4028,"ipgpd":0.268},{"cod":4315701,"municipio":"Rio Pardo","area_km2":2051.112,"pop":34654,"hierarquia":"Centro Local","pib_per_capita":36013.71,"faixa_pop":"4 - 20001 até 50000","enchentes_4mais_10anos":">= 4 hydro. disasters","sendai_p1_compreensao":0.2222,"sendai_p2_governanca":0.1111,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.1333,"sendai_total":0.1167,"crf_economia":0.0,"crf_infraestrutura":0.0,"crf_governanca":0.2381,"crf_saude":0.0333,"crf_total":0.0679,"rs_lei_estadual":0.2222,"ipgpd":0.1356},{"cod":4315800,"municipio":"Roca Sales","area_km2":208.108,"pop":10418,"hierarquia":"Centro Local","pib_per_capita":60146.95,"faixa_pop":"3 - 10001 até 20000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.3611,"sendai_p2_governanca":0.2222,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.0,"sendai_total":0.1458,"crf_economia":0.0,"crf_infraestrutura":0.0,"crf_governanca":0.1905,"crf_saude":0.0,"crf_total":0.0476,"rs_lei_estadual":0.25,"ipgpd":0.1478},{"cod":4316006,"municipio":"Rolante","area_km2":296.09,"pop":21253,"hierarquia":"Centro Local","pib_per_capita":44747.02,"faixa_pop":"4 - 20001 até 50000","enchentes_4mais_10anos":">= 4 hydro. disasters","sendai_p1_compreensao":0.1667,"sendai_p2_governanca":0.1111,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.0,"sendai_total":0.0694,"crf_economia":0.0,"crf_infraestrutura":0.0,"crf_governanca":0.1429,"crf_saude":0.0333,"crf_total":0.044,"rs_lei_estadual":0.0972,"ipgpd":0.0702},{"cod":4317251,"municipio":"Santa Tereza","area_km2":73.669,"pop":1505,"hierarquia":"Centro Local","pib_per_capita":35708.89,"faixa_pop":"1 - Até 5000","enchentes_4mais_10anos":">= 4 hydro. disasters","sendai_p1_compreensao":0.2222,"sendai_p2_governanca":0.1111,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.0,"sendai_total":0.0833,"crf_economia":0.0,"crf_infraestrutura":0.0556,"crf_governanca":0.2381,"crf_saude":0.1667,"crf_total":0.1151,"rs_lei_estadual":0.2083,"ipgpd":0.1356},{"cod":4318432,"municipio":"São João do Polêsine","area_km2":78.32,"pop":2649,"hierarquia":"Centro Local","pib_per_capita":44534.87,"faixa_pop":"1 - Até 5000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.4167,"sendai_p2_governanca":0.5556,"sendai_p3_investimento":0.3333,"sendai_p4_resposta":0.1333,"sendai_total":0.3597,"crf_economia":0.2,"crf_infraestrutura":0.4444,"crf_governanca":0.3571,"crf_saude":0.45,"crf_total":0.3629,"rs_lei_estadual":0.6806,"ipgpd":0.4677},{"cod":4318507,"municipio":"São José do Norte","area_km2":1071.824,"pop":25443,"hierarquia":"Centro Local","pib_per_capita":50051.63,"faixa_pop":"4 - 20001 até 50000","enchentes_4mais_10anos":">= 4 hydro. disasters","sendai_p1_compreensao":0.2222,"sendai_p2_governanca":0.4444,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.1333,"sendai_total":0.2,"crf_economia":0.1333,"crf_infraestrutura":0.0,"crf_governanca":0.1429,"crf_saude":0.1667,"crf_total":0.1107,"rs_lei_estadual":0.3611,"ipgpd":0.2239},{"cod":4318705,"municipio":"São Leopoldo","area_km2":103.009,"pop":217410,"hierarquia":"Metrópole","pib_per_capita":54003.8,"faixa_pop":"6 - 100001 até 500000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.4444,"sendai_p2_governanca":0.5556,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.0,"sendai_total":0.25,"crf_economia":0.2,"crf_infraestrutura":0.0556,"crf_governanca":0.3571,"crf_saude":0.4167,"crf_total":0.2573,"rs_lei_estadual":0.7222,"ipgpd":0.4099},{"cod":4319505,"municipio":"São Sebastião do Caí","area_km2":114.293,"pop":24428,"hierarquia":"Metrópole","pib_per_capita":45995.08,"faixa_pop":"4 - 20001 até 50000","enchentes_4mais_10anos":">= 4 hydro. disasters","sendai_p1_compreensao":0.3333,"sendai_p2_governanca":0.4444,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.1333,"sendai_total":0.2278,"crf_economia":0.0667,"crf_infraestrutura":0.0,"crf_governanca":0.2381,"crf_saude":0.1,"crf_total":0.1012,"rs_lei_estadual":0.3611,"ipgpd":0.23},{"cod":4319711,"municipio":"São Valentim do Sul","area_km2":91.898,"pop":2207,"hierarquia":"Centro Local","pib_per_capita":38448.9,"faixa_pop":"1 - Até 5000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.1667,"sendai_p2_governanca":0.0,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.1333,"sendai_total":0.075,"crf_economia":0.0,"crf_infraestrutura":0.0,"crf_governanca":0.0952,"crf_saude":0.0,"crf_total":0.0238,"rs_lei_estadual":0.1111,"ipgpd":0.07},{"cod":4319752,"municipio":"São Vendelino","area_km2":31.935,"pop":2251,"hierarquia":"Centro Local","pib_per_capita":46784.09,"faixa_pop":"1 - Até 5000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.0556,"sendai_p2_governanca":0.2222,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.0667,"sendai_total":0.0861,"crf_economia":0.0,"crf_infraestrutura":0.0,"crf_governanca":0.1905,"crf_saude":0.0,"crf_total":0.0476,"rs_lei_estadual":0.25,"ipgpd":0.1279},{"cod":4320008,"municipio":"Sapucaia do Sul","area_km2":58.247,"pop":132107,"hierarquia":"Metrópole","pib_per_capita":35799.83,"faixa_pop":"6 - 100001 até 500000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.4722,"sendai_p2_governanca":0.4444,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.2667,"sendai_total":0.2958,"crf_economia":0.2,"crf_infraestrutura":0.1111,"crf_governanca":0.2857,"crf_saude":0.2333,"crf_total":0.2075,"rs_lei_estadual":0.5833,"ipgpd":0.3622},{"cod":4320263,"municipio":"Segredo","area_km2":245.17,"pop":6009,"hierarquia":"Centro Local","pib_per_capita":30235.64,"faixa_pop":"2 - 5001 até 10000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.1667,"sendai_p2_governanca":0.2222,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.0,"sendai_total":0.0972,"crf_economia":0.0,"crf_infraestrutura":0.0,"crf_governanca":0.0952,"crf_saude":0.1667,"crf_total":0.0655,"rs_lei_estadual":0.125,"ipgpd":0.0959},{"cod":4320602,"municipio":"Severiano de Almeida","area_km2":167.598,"pop":3406,"hierarquia":"Centro Local","pib_per_capita":41812.24,"faixa_pop":"1 - Até 5000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.1111,"sendai_p2_governanca":0.0,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.1333,"sendai_total":0.0611,"crf_economia":0.0,"crf_infraestrutura":0.0,"crf_governanca":0.0952,"crf_saude":0.0,"crf_total":0.0238,"rs_lei_estadual":0.125,"ipgpd":0.07},{"cod":4320651,"municipio":"Silveira Martins","area_km2":119.285,"pop":2149,"hierarquia":"Centro Local","pib_per_capita":35603.6,"faixa_pop":"1 - Até 5000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.1389,"sendai_p2_governanca":0.2222,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.0,"sendai_total":0.0903,"crf_economia":0.0667,"crf_infraestrutura":0.0,"crf_governanca":0.0952,"crf_saude":0.1333,"crf_total":0.0738,"rs_lei_estadual":0.1944,"ipgpd":0.1195},{"cod":4320677,"municipio":"Sinimbu","area_km2":510.213,"pop":8578,"hierarquia":"Centro Local","pib_per_capita":29013.34,"faixa_pop":"2 - 5001 até 10000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.4167,"sendai_p2_governanca":0.5556,"sendai_p3_investimento":0.2222,"sendai_p4_resposta":0.2667,"sendai_total":0.3653,"crf_economia":0.2,"crf_infraestrutura":0.2778,"crf_governanca":0.4762,"crf_saude":0.4,"crf_total":0.3385,"rs_lei_estadual":0.6111,"ipgpd":0.4383},{"cod":4321204,"municipio":"Taquara","area_km2":452.572,"pop":53242,"hierarquia":"Centro Sub-Regional B","pib_per_capita":34105.46,"faixa_pop":"5 - 50001 até 100000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.3333,"sendai_p2_governanca":0.4444,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.0,"sendai_total":0.1944,"crf_economia":0.0,"crf_infraestrutura":0.2222,"crf_governanca":0.2381,"crf_saude":0.1667,"crf_total":0.1567,"rs_lei_estadual":0.4167,"ipgpd":0.256},{"cod":4321626,"municipio":"Travesseiro","area_km2":80.681,"pop":2152,"hierarquia":"Centro Local","pib_per_capita":39999.0,"faixa_pop":"1 - Até 5000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.1667,"sendai_p2_governanca":0.2222,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.1333,"sendai_total":0.1306,"crf_economia":0.0,"crf_infraestrutura":0.0,"crf_governanca":0.1905,"crf_saude":0.0333,"crf_total":0.056,"rs_lei_estadual":0.1528,"ipgpd":0.1131},{"cod":4321709,"municipio":"Três Coroas","area_km2":165.285,"pop":24425,"hierarquia":"Centro Sub-Regional B","pib_per_capita":43732.17,"faixa_pop":"4 - 20001 até 50000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.4167,"sendai_p2_governanca":0.5556,"sendai_p3_investimento":0.3333,"sendai_p4_resposta":0.3333,"sendai_total":0.4097,"crf_economia":0.2,"crf_infraestrutura":0.4444,"crf_governanca":0.4286,"crf_saude":0.4667,"crf_total":0.3849,"rs_lei_estadual":0.8611,"ipgpd":0.5519},{"cod":4322004,"municipio":"Triunfo","area_km2":817.625,"pop":27498,"hierarquia":"Centro Sub-Regional B","pib_per_capita":275341.31,"faixa_pop":"4 - 20001 até 50000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.3333,"sendai_p2_governanca":0.2222,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.1333,"sendai_total":0.1722,"crf_economia":0.0,"crf_infraestrutura":0.0556,"crf_governanca":0.1905,"crf_saude":0.2333,"crf_total":0.1198,"rs_lei_estadual":0.2778,"ipgpd":0.1899},{"cod":4322525,"municipio":"Vale Verde","area_km2":329.727,"pop":3150,"hierarquia":"Centro Local","pib_per_capita":49796.88,"faixa_pop":"1 - Até 5000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.1111,"sendai_p2_governanca":0.2222,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.0,"sendai_total":0.0833,"crf_economia":0.0667,"crf_infraestrutura":0.0,"crf_governanca":0.0952,"crf_saude":0.0667,"crf_total":0.0571,"rs_lei_estadual":0.2222,"ipgpd":0.1209},{"cod":4322608,"municipio":"Venâncio Aires","area_km2":772.588,"pop":68653,"hierarquia":"Centro Sub-Regional B","pib_per_capita":68105.43,"faixa_pop":"5 - 50001 até 100000","enchentes_4mais_10anos":">= 4 hydro. disasters","sendai_p1_compreensao":0.3333,"sendai_p2_governanca":0.0,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.1333,"sendai_total":0.1167,"crf_economia":0.0667,"crf_infraestrutura":0.0,"crf_governanca":0.2381,"crf_saude":0.1167,"crf_total":0.1054,"rs_lei_estadual":0.1944,"ipgpd":0.1388},{"cod":4322806,"municipio":"Veranópolis","area_km2":289.397,"pop":24021,"hierarquia":"Centro Sub-Regional B","pib_per_capita":99721.8,"faixa_pop":"4 - 20001 até 50000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.3333,"sendai_p2_governanca":0.4444,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.2,"sendai_total":0.2444,"crf_economia":0.0,"crf_infraestrutura":0.0,"crf_governanca":0.1429,"crf_saude":0.1,"crf_total":0.0607,"rs_lei_estadual":0.3611,"ipgpd":0.2221},{"cod":4322855,"municipio":"Vespasiano Corrêa","area_km2":113.622,"pop":1818,"hierarquia":"Centro Local","pib_per_capita":57397.31,"faixa_pop":"1 - Até 5000","enchentes_4mais_10anos":"Other","sendai_p1_compreensao":0.1111,"sendai_p2_governanca":0.3333,"sendai_p3_investimento":0.0,"sendai_p4_resposta":0.0667,"sendai_total":0.1278,"crf_economia":0.0667,"crf_infraestrutura":0.0,"crf_governanca":0.1429,"crf_saude":0.1,"crf_total":0.0774,"rs_lei_estadual":0.3056,"ipgpd":0.1702}];
+
+const COLORS = {
+  paper: '#F2F2F2',
+  paperDark: '#E4E4E4',
+  ink: '#111827',
+  inkSoft: '#2d3a5a',
+  inkFaint: '#6b8cad',
+  tijolo: '#1F477D',
+  tijoloSoft: '#2A5E8C',
+  musgo: '#3C7354',
+  musgoSoft: '#85AF84',
+  ocre: '#2A7FB8',
+  rule: '#c2d3de'
+};
+
+const FONT_BASE = {family: '"IBM Plex Sans", sans-serif', size: 12, color: COLORS.ink};
+const FONT_MONO = {family: '"IBM Plex Mono", monospace', size: 11, color: COLORS.inkSoft};
+
+const layoutCommon = {
+  paper_bgcolor: COLORS.paperDark,
+  plot_bgcolor: COLORS.paperDark,
+  font: FONT_BASE,
+  margin: {t: 30, r: 20, b: 50, l: 60},
+  hoverlabel: {bgcolor: COLORS.ink, font: {color: COLORS.paper, family: '"IBM Plex Mono", monospace'}}
+};
+
+function mean(arr) { return arr.reduce((a,b)=>a+b,0)/arr.length; }
+function groupMean(field, by) {
+  const g = {};
+  DATA.forEach(d => { const k = d[by]; if (!g[k]) g[k] = []; g[k].push(d[field]); });
+  const result = {};
+  for (const k in g) result[k] = mean(g[k]);
+  return result;
+}
+
+// § 03 — HISTOGRAMA
+const enchSim = DATA.filter(d => d.enchentes_4mais_10anos === '>= 4 hydro. disasters').map(d => d.ipgpd);
+const enchOut = DATA.filter(d => d.enchentes_4mais_10anos !== '>= 4 hydro. disasters').map(d => d.ipgpd);
+
+Plotly.newPlot('chart-hist', [
+  {x: enchOut, type: 'histogram', name: 'Outros', marker: {color: COLORS.musgoSoft, line: {color: COLORS.musgo, width: 1}}, xbins: {start: 0, end: 0.65, size: 0.05}, opacity: 0.85},
+  {x: enchSim, type: 'histogram', name: '≥4 enchentes', marker: {color: COLORS.tijoloSoft, line: {color: COLORS.tijolo, width: 1}}, xbins: {start: 0, end: 0.65, size: 0.05}, opacity: 0.85}
+], {
+  ...layoutCommon, barmode: 'stack',
+  xaxis: {title: 'iPGPD', range: [0, 0.65], gridcolor: COLORS.rule, zerolinecolor: COLORS.inkFaint},
+  yaxis: {title: 'Nº de municípios', gridcolor: COLORS.rule, zerolinecolor: COLORS.inkFaint},
+  legend: {x: 0.7, y: 1.1, orientation: 'h', bgcolor: 'rgba(0,0,0,0)'},
+  shapes: [{type: 'line', x0: 0.284, x1: 0.284, y0: 0, y1: 14, yref: 'y', line: {color: COLORS.ink, width: 2, dash: 'dash'}}],
+  annotations: [{x: 0.284, y: 14, text: 'média 0,28', xanchor: 'left', showarrow: false, font: FONT_MONO, bgcolor: COLORS.paperDark}]
+}, {displayModeBar: false, responsive: true});
+
+// § 04a — POR FAIXA POPULACIONAL
+const faixas = ['1 - Até 5000','2 - 5001 até 10000','3 - 10001 até 20000','4 - 20001 até 50000','5 - 50001 até 100000','6 - 100001 até 500000','7 - Maior que 500000'];
+const faixasLabel = ['Até 5k','5–10k','10–20k','20–50k','50–100k','100–500k','>500k'];
+const fSendai = faixas.map(f => mean(DATA.filter(d => d.faixa_pop===f).map(d => d.sendai_total)));
+const fCrf    = faixas.map(f => mean(DATA.filter(d => d.faixa_pop===f).map(d => d.crf_total)));
+const fRs     = faixas.map(f => mean(DATA.filter(d => d.faixa_pop===f).map(d => d.rs_lei_estadual)));
+const fIpgpd  = faixas.map(f => mean(DATA.filter(d => d.faixa_pop===f).map(d => d.ipgpd)));
+
+Plotly.newPlot('chart-faixa', [
+  {x: faixasLabel, y: fSendai, name: 'Sendai', type: 'bar', marker: {color: COLORS.tijoloSoft}},
+  {x: faixasLabel, y: fCrf,    name: 'CRF',    type: 'bar', marker: {color: COLORS.ocre}},
+  {x: faixasLabel, y: fRs,     name: 'RS',     type: 'bar', marker: {color: COLORS.musgoSoft}},
+  {x: faixasLabel, y: fIpgpd,  name: 'iPGPD',  type: 'scatter', mode: 'lines+markers',
+    line: {color: COLORS.ink, width: 2.5, dash: 'dot'}, marker: {color: COLORS.ink, size: 8, symbol: 'diamond'}}
+], {
+  ...layoutCommon, barmode: 'group',
+  xaxis: {title: 'Faixa populacional', gridcolor: COLORS.rule},
+  yaxis: {title: 'Pontuação média', range: [0, 0.9], gridcolor: COLORS.rule},
+  legend: {orientation: 'h', y: 1.12, x: 0.5, xanchor: 'center', bgcolor: 'rgba(0,0,0,0)'},
+  margin: {t: 40, r: 20, b: 60, l: 60}
+}, {displayModeBar: false, responsive: true});
+
+// § 04b — HIERARQUIA URBANA
+const hier = ['Metrópole','Capital Regional B','Capital Regional C','Centro de Zona B','Centro Sub-Regional A','Centro Sub-Regional B','Centro Local'];
+const hIpgpd = hier.map(h => { const sub = DATA.filter(d => d.hierarquia===h); return sub.length ? mean(sub.map(d => d.ipgpd)) : 0; });
+const hCount = hier.map(h => DATA.filter(d => d.hierarquia===h).length);
+const hierShort = ['Metrópole','Cap.Reg.B','Cap.Reg.C','Centro Z.B','Sub-Reg.A','Sub-Reg.B','Centro Local'];
+
+Plotly.newPlot('chart-hier', [{
+  x: hIpgpd, y: hierShort, type: 'bar', orientation: 'h',
+  marker: {color: hIpgpd.map(v => v > 0.4 ? COLORS.tijolo : (v > 0.3 ? COLORS.tijoloSoft : COLORS.ocre)), line: {color: COLORS.ink, width: 0.5}},
+  text: hIpgpd.map((v, i) => `${v.toFixed(2)} (n=${hCount[i]})`),
+  textposition: 'outside', textfont: FONT_MONO,
+  hovertemplate: '<b>%{y}</b><br>iPGPD: %{x:.3f}<extra></extra>'
+}], {
+  ...layoutCommon,
+  xaxis: {title: 'iPGPD médio', range: [0, 0.55], gridcolor: COLORS.rule},
+  yaxis: {automargin: true, gridcolor: COLORS.rule},
+  margin: {t: 30, r: 80, b: 50, l: 110}, showlegend: false
+}, {displayModeBar: false, responsive: true});
+
+// § 04c — BOXPLOT ENCHENTES
+Plotly.newPlot('chart-enchentes', [
+  {y: enchSim, name: '≥4 enchentes (n=28)', type: 'box', marker: {color: COLORS.tijolo}, boxpoints: 'all', jitter: 0.5, pointpos: 0, fillcolor: COLORS.tijoloSoft, line: {color: COLORS.tijolo}},
+  {y: enchOut, name: 'Outros (n=45)', type: 'box', marker: {color: COLORS.musgo}, boxpoints: 'all', jitter: 0.5, pointpos: 0, fillcolor: COLORS.musgoSoft, line: {color: COLORS.musgo}}
+], {
+  ...layoutCommon,
+  yaxis: {title: 'iPGPD', gridcolor: COLORS.rule, range: [0, 0.65]}, showlegend: false,
+  margin: {t: 30, r: 20, b: 60, l: 60},
+  annotations: [{x: 0.5, y: 0.6, xref: 'paper', text: '<b>Diferença média: +0,11</b>  ·  Welch t=2,73, p=0,009',
+    showarrow: false, font: {family: '"IBM Plex Mono", monospace', size: 11, color: COLORS.tijolo},
+    bgcolor: COLORS.paper, bordercolor: COLORS.tijolo, borderwidth: 1, borderpad: 6}]
+}, {displayModeBar: false, responsive: true});
+
+// § 05 — RADARES
+const sendaiCols = ['sendai_p1_compreensao','sendai_p2_governanca','sendai_p3_investimento','sendai_p4_resposta'];
+const sendaiLabels = ['P1 Compreensão','P2 Governança','P3 Investimento','P4 Resposta/BBB'];
+
+function hexToRgba(hex, a) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+const sendaiSim = sendaiCols.map(c => mean(DATA.filter(d => d.enchentes_4mais_10anos === '>= 4 hydro. disasters').map(d => d[c])));
+const sendaiOut2 = sendaiCols.map(c => mean(DATA.filter(d => d.enchentes_4mais_10anos !== '>= 4 hydro. disasters').map(d => d[c])));
+
+Plotly.newPlot('chart-radar-sendai', [
+  {type: 'scatterpolar', r: [...sendaiOut2, sendaiOut2[0]], theta: [...sendaiLabels, sendaiLabels[0]], name: 'Outros',
+    line: {color: COLORS.musgo, width: 2}, marker: {color: COLORS.musgo, size: 6}, fill: 'toself', fillcolor: hexToRgba(COLORS.musgo, 0.12)},
+  {type: 'scatterpolar', r: [...sendaiSim, sendaiSim[0]], theta: [...sendaiLabels, sendaiLabels[0]], name: '≥4 enchentes',
+    line: {color: COLORS.tijolo, width: 2.5}, marker: {color: COLORS.tijolo, size: 7}, fill: 'toself', fillcolor: hexToRgba(COLORS.tijolo, 0.15)}
+], {
+  ...layoutCommon,
+  polar: {bgcolor: COLORS.paperDark, radialaxis: {range: [0, 0.65], gridcolor: COLORS.rule, tickfont: {size: 10, family: '"IBM Plex Mono", monospace'}}, angularaxis: {gridcolor: COLORS.rule, tickfont: {size: 11}}},
+  legend: {orientation: 'h', y: -0.08, x: 0.5, xanchor: 'center'}, margin: {t: 30, b: 60, l: 30, r: 30}
+}, {displayModeBar: false, responsive: true});
+
+const crfCols = ['crf_saude','crf_economia','crf_infraestrutura','crf_governanca'];
+const crfLabels = ['Saúde &<br>bem-estar','Economia &<br>sociedade','Infraestrutura &<br>ambiente','Governança &<br>planejamento'];
+const crfSim = crfCols.map(c => mean(DATA.filter(d => d.enchentes_4mais_10anos === '>= 4 hydro. disasters').map(d => d[c])));
+const crfOut = crfCols.map(c => mean(DATA.filter(d => d.enchentes_4mais_10anos !== '>= 4 hydro. disasters').map(d => d[c])));
+
+Plotly.newPlot('chart-radar-crf', [
+  {type: 'scatterpolar', r: [...crfOut, crfOut[0]], theta: [...crfLabels, crfLabels[0]], name: 'Outros',
+    line: {color: COLORS.musgo, width: 2}, marker: {color: COLORS.musgo, size: 6}, fill: 'toself', fillcolor: hexToRgba(COLORS.musgo, 0.12)},
+  {type: 'scatterpolar', r: [...crfSim, crfSim[0]], theta: [...crfLabels, crfLabels[0]], name: '≥4 enchentes',
+    line: {color: COLORS.tijolo, width: 2.5}, marker: {color: COLORS.tijolo, size: 7}, fill: 'toself', fillcolor: hexToRgba(COLORS.tijolo, 0.15)}
+], {
+  ...layoutCommon,
+  polar: {bgcolor: COLORS.paperDark, radialaxis: {range: [0, 0.55], gridcolor: COLORS.rule, tickfont: {size: 10, family: '"IBM Plex Mono", monospace'}}, angularaxis: {gridcolor: COLORS.rule, tickfont: {size: 11}}},
+  legend: {orientation: 'h', y: -0.08, x: 0.5, xanchor: 'center'}, margin: {t: 30, b: 60, l: 30, r: 30}
+}, {displayModeBar: false, responsive: true});
+
+// § 06 — SCATTER COM LINHAS DE TENDÊNCIA
+const dSim = DATA.filter(d => d.enchentes_4mais_10anos === '>= 4 hydro. disasters');
+const dOut = DATA.filter(d => d.enchentes_4mais_10anos !== '>= 4 hydro. disasters');
+
+// OLS linear regression on log10(pop) → ipgpd
+function linReg(xs, ys) {
+  const n = xs.length;
+  const mx = xs.reduce((a,b)=>a+b,0)/n;
+  const my = ys.reduce((a,b)=>a+b,0)/n;
+  let num=0, den=0;
+  for(let i=0;i<n;i++){num+=(xs[i]-mx)*(ys[i]-my); den+=(xs[i]-mx)**2;}
+  const slope=num/den, intercept=my-slope*mx;
+  return {slope, intercept};
+}
+
+function trendLine(dataset, color, name) {
+  const xs = dataset.map(d => Math.log10(d.pop));
+  const ys = dataset.map(d => d.ipgpd);
+  const {slope, intercept} = linReg(xs, ys);
+  const xMin = Math.min(...xs), xMax = Math.max(...xs);
+  const steps = 80;
+  const tX = [], tY = [];
+  for(let i=0;i<=steps;i++){
+    const lx = xMin + (xMax-xMin)*i/steps;
+    tX.push(Math.pow(10, lx));
+    tY.push(Math.max(0, slope*lx + intercept));
+  }
+  return {
+    x: tX, y: tY, type:'scatter', mode:'lines',
+    name: `Tendência — ${name}`, showlegend: true,
+    line:{color, width:2.5, dash:'dash'},
+    hovertemplate: `Tendência ${name}<br>Pop: %{x:,.0f}<br>iPGPD: %{y:.3f}<extra></extra>`
+  };
+}
+
+Plotly.newPlot('chart-scatter', [
+  {
+    x: dOut.map(d => d.pop), y: dOut.map(d => d.ipgpd),
+    text: dOut.map(d => d.municipio),
+    type: 'scatter', mode: 'markers', name: 'Outros',
+    marker: {color: COLORS.musgo, size: 9, opacity: 0.75, line: {color: COLORS.paperDark, width: 1}},
+    hovertemplate: '<b>%{text}</b><br>Pop: %{x:,.0f}<br>iPGPD: %{y:.3f}<extra></extra>'
+  },
+  {
+    x: dSim.map(d => d.pop), y: dSim.map(d => d.ipgpd),
+    text: dSim.map(d => d.municipio),
+    type: 'scatter', mode: 'markers', name: '≥4 enchentes',
+    marker: {color: COLORS.tijolo, size: 11, opacity: 0.88, line: {color: COLORS.paperDark, width: 1}},
+    hovertemplate: '<b>%{text}</b><br>Pop: %{x:,.0f}<br>iPGPD: %{y:.3f}<extra></extra>'
+  },
+  trendLine(dOut,  COLORS.musgo,  'Outros'),
+  trendLine(dSim,  COLORS.tijolo, '≥4 enchentes')
+], {
+  ...layoutCommon,
+  xaxis: {title: 'População (escala log)', type: 'log', gridcolor: COLORS.rule, zerolinecolor: COLORS.inkFaint},
+  yaxis: {title: 'iPGPD', range: [0, 0.70], gridcolor: COLORS.rule, zerolinecolor: COLORS.inkFaint},
+  legend: {x: 0.02, y: 0.98, bgcolor: 'rgba(242,242,242,0.92)', bordercolor: COLORS.rule, borderwidth: 1},
+  shapes: [],
+  margin: {t: 30, r: 30, b: 60, l: 60}
+}, {displayModeBar: false, responsive: true});
+
+// § 07 — RANKING
+function rankingChart(div, sorted) {
+  const munis = sorted.map(d => d.municipio);
+  Plotly.newPlot(div, [
+    {y: munis, x: sorted.map(d => d.sendai_total), name: 'Sendai', type: 'bar', orientation: 'h', marker: {color: COLORS.tijoloSoft, line: {color: COLORS.tijolo, width: 0.5}}},
+    {y: munis, x: sorted.map(d => d.crf_total),    name: 'CRF',    type: 'bar', orientation: 'h', marker: {color: COLORS.ocre,       line: {color: COLORS.tijolo, width: 0.5}}},
+    {y: munis, x: sorted.map(d => d.rs_lei_estadual), name: 'RS', type: 'bar', orientation: 'h', marker: {color: COLORS.musgoSoft,   line: {color: COLORS.musgo,  width: 0.5}}}
+  ], {
+    ...layoutCommon, barmode: 'group',
+    xaxis: {title: 'Pontuação', range: [0, 0.95], gridcolor: COLORS.rule},
+    yaxis: {automargin: true, gridcolor: COLORS.rule},
+    legend: {orientation: 'h', y: 1.06, x: 0.5, xanchor: 'center', bgcolor: 'rgba(0,0,0,0)'},
+    margin: {t: 50, r: 30, b: 60, l: 140}
+  }, {displayModeBar: false, responsive: true});
+}
+
+const sortedDesc = [...DATA].sort((a,b) => b.ipgpd - a.ipgpd);
+rankingChart('chart-top', sortedDesc.slice(0, 15));
+rankingChart('chart-bot', sortedDesc.slice(-15).reverse());
+
+// § 08 — CORRELAÇÃO
+function spearman(x, y) {
+  const n = x.length;
+  function rank(arr) {
+    const sorted = arr.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0]);
+    const ranks = new Array(n);
+    for (let i = 0; i < n; i++) ranks[sorted[i][1]] = i + 1;
+    return ranks;
+  }
+  const rx = rank(x), ry = rank(y);
+  const mx = mean(rx), my = mean(ry);
+  let num=0, dx=0, dy=0;
+  for (let i = 0; i < n; i++) { num += (rx[i]-mx)*(ry[i]-my); dx += (rx[i]-mx)**2; dy += (ry[i]-my)**2; }
+  return num / Math.sqrt(dx*dy);
+}
+
+const corrCols = ['ipgpd','sendai_total','crf_total','rs_lei_estadual','pop','pib_per_capita'];
+const corrLabels = ['iPGPD','Sendai','CRF','RS','População','PIB/cap'];
+const matrix = corrCols.map(a => corrCols.map(b => spearman(DATA.map(d => d[a]), DATA.map(d => d[b]))));
+const matrixText = matrix.map(row => row.map(v => v.toFixed(2)));
+
+Plotly.newPlot('chart-corr', [{
+  z: matrix, x: corrLabels, y: corrLabels, type: 'heatmap',
+  colorscale: [[0, COLORS.paper],[0.5, COLORS.ocre],[1, COLORS.musgo]],
+  zmin: 0, zmax: 1,
+  text: matrixText, texttemplate: '%{text}',
+  textfont: {family: '"IBM Plex Mono", monospace', size: 13, color: COLORS.ink},
+  hovertemplate: '%{y} × %{x}<br>ρ = %{z:.3f}<extra></extra>',
+  showscale: true,
+  colorbar: {tickfont: {family: '"IBM Plex Mono", monospace', size: 10}, thickness: 12, len: 0.7}
+}], {
+  ...layoutCommon,
+  xaxis: {gridcolor: COLORS.rule, side: 'bottom'},
+  yaxis: {gridcolor: COLORS.rule, autorange: 'reversed'},
+  margin: {t: 30, r: 30, b: 60, l: 80}
+}, {displayModeBar: false, responsive: true});
+
+// § 09 — TABELA
+const tbody = document.querySelector('#tabela-completa tbody');
+sortedDesc.forEach((d, i) => {
+  const tr = document.createElement('tr');
+  const ench = d.enchentes_4mais_10anos === '>= 4 hydro. disasters' ? '≥4' : '—';
+  tr.innerHTML = `
+    <td class="num">${i+1}</td>
+    <td class="muni">${d.municipio}</td>
+    <td class="num">${d.pop.toLocaleString('pt-BR')}</td>
+    <td>${d.hierarquia}</td>
+    <td style="text-align:center; font-family:'IBM Plex Mono',monospace; color: ${ench==='≥4' ? COLORS.tijolo : COLORS.inkFaint}">${ench}</td>
+    <td class="num">${d.sendai_total.toFixed(3)}</td>
+    <td class="num">${d.crf_total.toFixed(3)}</td>
+    <td class="num">${d.rs_lei_estadual.toFixed(3)}</td>
+    <td class="bar-cell">
+      <div class="bar" style="width: ${d.ipgpd*70}%"></div>
+      <span class="bar-label">${d.ipgpd.toFixed(3)}</span>
+    </td>`;
+  tbody.appendChild(tr);
+});
+</script>
+</body>
+</html>
